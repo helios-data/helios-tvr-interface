@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# generated from the .proto files by `npm run gen:types`
+src/types/generated
