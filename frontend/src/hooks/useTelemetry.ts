@@ -1,7 +1,6 @@
-//connect to the backend WebSocket (/ws) and keeps the latest message of each kind 
+//connect to the backend WebSocket (/ws) and keeps the latest packet of each kind
 import { useEffect, useState } from 'react';
 import type {
-    ConnectionStatus, 
     ServerMessage,
     SystemStatusEvent,
     TelemetryEvent,
@@ -9,21 +8,28 @@ import type {
 
 const RECONNECT_DELAY_MS = 1000; //1s before reconnecting 
 
+export type Connection = 
+    | 'disconnected'    //websocket to backend is closed 
+    | 'no-helios'       //backend is up but isnt connected to helios 
+    | 'connected';      //backend up and connected to helios
+
+type Packet = TelemetryEvent | SystemStatusEvent;
+
+//latest packet per event_name: { telemetry?: TelemetryEvent, system_status?: SystemStatusEvent }
+//a new packet type only needs adding to Packet, no new state field or if
+export type LatestPackets = { [P in Packet as P['event_name']]?: P };
+
 export interface Telemetry {
-    connected: boolean; //is websocket to backend open 
-    helios: ConnectionStatus['helios'] | null; //backend status
-    telemetry: TelemetryEvent | null; //latest telemetrystate (10Hz)
-    systemStatus: SystemStatusEvent | null; //latest systemstus (1Hz)
-    lastMessageAt: number | null; //Date.now() when last message arrived, "stale" checks
+    connection: Connection; //browser -> backend -> helios, in one value
+    latestPackets: LatestPackets; //latest telemetry (10Hz) and system_status (1Hz) packet
+    lastPacketAt: number | null; //Date.now() when the last packet arrived, "stale" checks
 }
 
 //state on start
-const initialTelemetry: Telemetry = { 
-    connected: false,
-    helios: null,
-    telemetry: null,
-    systemStatus: null,
-    lastMessageAt: null,
+const initialTelemetry: Telemetry = {
+    connection: 'disconnected',
+    latestPackets: {},
+    lastPacketAt: null,
 }
 
 export function useTelemetry(): Telemetry {
@@ -38,33 +44,24 @@ export function useTelemetry(): Telemetry {
             const protocol = location.protocol === 'https:' ? 'wss' : 'ws';
             socket =  new WebSocket(`${protocol}://${location.host}/ws`); //Vite proxies /ws to the backend
 
-            socket.onopen = () => { 
-                setState((s) => ({...s, connected:true}));
+            //backend is reachable, helios unknown until the first status message
+            socket.onopen = () => {
+                setState((s) => ({...s, connection: 'no-helios'}));
             }
 
+            //status message -> update the connection, packet -> store it under its event_name
             socket.onmessage = (event: MessageEvent<string>) => {
-                const msg = JSON.parse(event.data) as ServerMessage; 
-                const now = Date.now(); 
+                const msg = JSON.parse(event.data) as ServerMessage;
 
-                setState((s) => {
-                    if (msg.type === 'status') {
-                        return {...s, helios: msg.helios, lastMessageAt: now};
-                    }
-                    if (msg.event_name === 'telemetry') {
-                        return {...s, telemetry: msg, lastMessageAt: now};
-                    }
-                    if (msg.event_name === 'system_status') {
-                        return {...s, systemStatus: msg, lastMessageAt: now};
-                    }
-                    return s; //unknown message, keep the state as it is
-                })
-
+                setState((s) => msg.type === 'status'
+                    ? {...s, connection: msg.helios === 'connected' ? 'connected' : 'no-helios'}
+                    : {...s, latestPackets: {...s.latestPackets, [msg.event_name]: msg}, lastPacketAt: Date.now()});
             };
-            
+
             //if connection dropped (backend or network failed)
             socket.onclose = () => {
-                if (stopped) return; //calready closed by cleanup, not server
-                setState((s) => ({...s, connected: false, helios: null}));
+                if (stopped) return; //already closed by cleanup, not server
+                setState((s) => ({...s, connection: 'disconnected'}));
                 reconnectTimer = window.setTimeout(connect, RECONNECT_DELAY_MS);
             };
             
