@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 
 import betterproto2
 
-from app.generated.helios.tvr import (
+from helios.generated.helios.tvr import (
     FlightState,
     ImuSample,
     NavState,
