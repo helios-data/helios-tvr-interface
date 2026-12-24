@@ -9,7 +9,7 @@ import type {
 const RECONNECT_DELAY_MS = 1000; //1s before reconnecting 
 
 export type Connection = 
-    | 'disconnected'    //websocket to backend is closed 
+    'disconnected'    //websocket to backend is closed 
     | 'no-helios'       //backend is up but isnt connected to helios 
     | 'connected';      //backend up and connected to helios
 
