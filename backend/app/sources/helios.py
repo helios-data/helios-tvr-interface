@@ -1,6 +1,8 @@
 from helios import HeliosClient
+from helios.errors import HeliosError
 import betterproto2
 from datetime import datetime, timezone
+import asyncio
 
 from helios.generated.helios.tvr import (
     SystemStatus,
@@ -38,15 +40,30 @@ async def helios_data_stream(
         address: str = '127.0.0.1', 
         port: int = 5055, 
         uri: str = 'Helios.Services.Interface'): 
-    client = HeliosClient(address, port, uri)
-    await client.connect()
-    yield {"type": "status", "helios": "connected"} #connected
+    while True: 
+        client = HeliosClient(address, port, uri)
+        try: 
+            await client.connect()
+            yield {"type": "status", "helios": "connected"} #connected
 
-    #subscribe to all ('*') channels
-    #sample pattern from helios/client.py 237-241
-    async with client.subscribe_event(address="*", event_name="*", queue_maxlen=100) as subscription:
-        async for event in subscription:
-            yield to_message(event)
+            #subscribe to all ('*') channels
+            #sample pattern from helios/client.py 237-241
+            async with client.subscribe_event(address="*", event_name="*", queue_maxlen=100) as subscription:
+                async for event in subscription:
+                    try:
+                        #try to unpack it, if fails no new message, otherwise yield 
+                        message = to_message(event)
+                    except Exception as error:
+                        print(error)
+                        continue
+                    yield message
 
-
+        except HeliosError as error: 
+            #runs only if it fails 
+            print(error)
+        finally: 
+            #always run
+            await client.disconnect() 
+        yield {"type": "status", "helios": "disconnected"}
+        await asyncio.sleep(1)
     
