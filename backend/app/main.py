@@ -1,4 +1,6 @@
+from pathlib import Path
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi.staticfiles import StaticFiles
 from app.sources.fake import fake_data_stream #the fake data
 from app.sources.helios import helios_data_stream
 from app import config
@@ -24,3 +26,8 @@ async def websocket_endpoint(websocket: WebSocket):
             await websocket.send_json(message)
     except WebSocketDisconnect:
         print("Client disconnected")  # browser tab close
+
+react_app_package = Path(__file__).parents[2]/"frontend"/"dist" 
+#if exists, mount it with staticfiles
+if react_app_package.exists():
+    app.mount("/", StaticFiles(directory=react_app_package, html=True))

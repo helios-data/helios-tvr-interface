@@ -1,0 +1,7 @@
+{
+"ports": [{ "source": "8000", "target": "8000" }],
+"devices": [],
+"volumes": [],
+"flags": [],
+"websites": ["http://localhost:8000"]
+}
