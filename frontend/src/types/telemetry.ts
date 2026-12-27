@@ -8,7 +8,23 @@ interface EventBase {
     timestamp: string; //ISO time, e.g. "2026-11-22T20:15:03.120+00:00"
 }
 
+export interface Vec2 { x: number; y: number }
+
 export interface Vec3 { x: number; y: number; z: number }
+
+export interface ActuatorData {
+    id: number;
+    commanded: number | null; //what it was told to do
+    measured: number | null; //what it did, null if it has no feedback
+}
+
+export interface MotorData {
+    id: number;
+    rpm: number | null;
+    voltage: number | null;
+    current: number | null;
+    temp: number | null;
+}
 
 export interface TelemetryData {
     flight_state: string; 
@@ -19,6 +35,12 @@ export interface TelemetryData {
     velocity: Vec3 | null;
     accel: Vec3 | null;
     gyro: Vec3 | null;
+    motors: MotorData[];
+    tilt: Vec3 | null; //degrees around x, y, z
+    up: Vec3 | null; //which way the top points, (0, 0, 1) = straight up
+    thrust_cmd: number | null;
+    gimbal_cmd: Vec2 | null; //degrees
+    actuators: ActuatorData[];
 }
 
 export interface SystemStatusData {

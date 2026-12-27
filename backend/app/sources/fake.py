@@ -3,6 +3,7 @@
 import asyncio
 import random
 from datetime import datetime, timezone
+import math
 
 from helios.generated.helios.tvr import (
     FlightState,
@@ -12,7 +13,11 @@ from helios.generated.helios.tvr import (
     Quaternion,
     SystemStatus,
     TelemetryState,
-    Vec3
+    Vec3,
+    Motor,
+    Actuator, 
+    ControlOutput, 
+    Vec2,
 )
 
 from app.translate import translate
@@ -56,6 +61,8 @@ async def fake_data_stream(delay: float = 0.1):
     while True:
         timestamp_ms = int((loop.time() - start) * 1000)  #since boot
         battery_v -= 0.001
+        sway = 0.3 * math.sin(seq / 10) #rads, about 17 degrees each way
+        gimbal = -0.2 * sway #radians, pushes back against the lean
 
         telemetry = TelemetryState(
             timestamp_ms=timestamp_ms,
@@ -64,7 +71,7 @@ async def fake_data_stream(delay: float = 0.1):
             nav=NavState(
                 position=noisy_vec3(0.0, 0.0, 1.5, 0.02), #hovering 1.5 m up
                 velocity=noisy_vec3(0.0, 0.0, 0.0, 0.05),
-                attitude=Quaternion(w=1.0, x=0.0, y=0.0, z=0.0), #level
+                attitude= Quaternion(w=math.cos(sway / 2), x=math.sin(sway / 2), y=0.0, z=0.0), 
                 angular_rate=noisy_vec3(0.0, 0.0, 0.0, 0.01),
             ),
             imu=[
@@ -79,7 +86,16 @@ async def fake_data_stream(delay: float = 0.1):
                 battery_v=battery_v + random.gauss(0, 0.005),
                 current_a=0.5 + random.gauss(0, 0.02),
             ),
-            #guidance, control, actuators, motors, uwb unset
+            control=ControlOutput(thrust_cmd=20 + random.gauss(0, 0.2), gimbal_cmd=Vec2(x=gimbal, y=0.0)),
+            actuators=[
+                Actuator(id=0, commanded=gimbal, measured=gimbal + random.gauss(0, 0.002)),
+                Actuator(id=1, commanded=0.0, measured=random.gauss(0, 0.002)),
+            ],
+            motors=[
+                Motor(id=0, rpm=8000 + random.gauss(0, 50), voltage=12.4, current=5.0, temp_c=40.0),
+                Motor(id=1, rpm=8000 + random.gauss(0, 50), voltage=12.4, current=5.0, temp_c=40.0),
+            ]
+            #guidance, uwb unset
         )
         event_id += 1
         yield make_event(event_id, "telemetry", telemetry)
