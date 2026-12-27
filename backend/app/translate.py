@@ -21,6 +21,7 @@ def translate(message: TelemetryState | SystemStatus) -> dict:
             "velocity": None if nav is None else xyz(nav.velocity),
             "accel": None if sample is None else xyz(sample.accel),
             "gyro": None if sample is None else xyz(sample.gyro),
+            "motors": [{"id": m.id, "rpm": m.rpm, "voltage": m.voltage, "current": m.current, "temp": m.temp_c } for m in message.motors],
         }
     #otherwise its a SystemStatus
     return {

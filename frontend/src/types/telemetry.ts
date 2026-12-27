@@ -10,6 +10,14 @@ interface EventBase {
 
 export interface Vec3 { x: number; y: number; z: number }
 
+export interface MotorData {
+    id: number;
+    rpm: number | null;
+    voltage: number | null;
+    current: number | null;
+    temp: number | null;
+}
+
 export interface TelemetryData {
     flight_state: string; 
     seq: number;
@@ -19,6 +27,7 @@ export interface TelemetryData {
     velocity: Vec3 | null;
     accel: Vec3 | null;
     gyro: Vec3 | null;
+    motors: MotorData[];
 }
 
 export interface SystemStatusData {

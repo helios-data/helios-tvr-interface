@@ -4,6 +4,7 @@ import { StatusBadge, type Status } from "./components/ui/StatusBadge"
 import { Readout } from "./components/ui/Readout";
 import { Panel } from "./components/ui/Panel";
 import { VectorPanel } from "./components/sensors/VectorPanel";
+import { MotorPanel } from "./components/sensors/MotorPanel";
 
 //what the badge shows for each connection state
 const connectionBadge: Record<Connection, { status: Status; label: string }> = {
@@ -59,6 +60,10 @@ function App() {
             <VectorPanel title="Velocity" value={telemetry?.velocity} stale={stale} unit="m/s" />
             <VectorPanel title="Accel" value={telemetry?.accel} stale={stale} unit="m/s²" />
             <VectorPanel title="Gyro" value={telemetry?.gyro} stale={stale} unit="rad/s" />
+            {/* one panel per motor, none if the packet has no motors */}
+            {telemetry?.motors.map((motor) => (
+                <MotorPanel key={motor.id} motor={motor} stale={stale} />
+            ))}
         </div>
     </main>
   )

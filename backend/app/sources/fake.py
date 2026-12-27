@@ -12,7 +12,8 @@ from helios.generated.helios.tvr import (
     Quaternion,
     SystemStatus,
     TelemetryState,
-    Vec3
+    Vec3,
+    Motor
 )
 
 from app.translate import translate
@@ -79,7 +80,11 @@ async def fake_data_stream(delay: float = 0.1):
                 battery_v=battery_v + random.gauss(0, 0.005),
                 current_a=0.5 + random.gauss(0, 0.02),
             ),
-            #guidance, control, actuators, motors, uwb unset
+            motors=[
+                Motor(id=0, rpm=8000 + random.gauss(0, 50), voltage=12.4, current=5.0, temp_c=40.0),
+                Motor(id=1, rpm=8000 + random.gauss(0, 50), voltage=12.4, current=5.0, temp_c=40.0),
+            ]
+            #guidance, control, actuators, uwb unset
         )
         event_id += 1
         yield make_event(event_id, "telemetry", telemetry)
