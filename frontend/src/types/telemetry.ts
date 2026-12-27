@@ -8,20 +8,40 @@ interface EventBase {
     timestamp: string; //ISO time, e.g. "2026-11-22T20:15:03.120+00:00"
 }
 
+export interface Vec3 { x: number; y: number; z: number }
+
+export interface TelemetryData {
+    flight_state: string; 
+    seq: number;
+    battery_v: number | null;
+    current_a: number | null;
+    position: Vec3 | null;
+    velocity: Vec3 | null;
+    accel: Vec3 | null;
+    gyro: Vec3 | null;
+}
+
+export interface SystemStatusData {
+    accel_ok: boolean; 
+    gyro_ok: boolean; 
+    uptime_ms: number; 
+    radio_rx_count: number;
+}
+
 export interface TelemetryEvent extends EventBase {
     event_name: 'telemetry';
-    data: unknown;
+    data: TelemetryData;
 }
 
 export interface SystemStatusEvent extends EventBase {
     event_name: 'system_status';
-    data: unknown;
+    data: SystemStatusData;
 }
 
 //the backend's own connection status, not the drone's SystemStatus
 export interface ConnectionStatus {
     type: 'status';
-    helios: 'connected' | 'disconnected';
+    helios: 'connected' | 'disconnected' | 'fake';
 }
 
 //everything that can arrive on /ws

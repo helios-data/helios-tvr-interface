@@ -11,7 +11,8 @@ const RECONNECT_DELAY_MS = 1000; //1s before reconnecting
 export type Connection = 
     'disconnected'    //websocket to backend is closed 
     | 'no-helios'       //backend is up but isnt connected to helios 
-    | 'connected';      //backend up and connected to helios
+    | 'connected'       //backend up and connected to helios
+    | 'fake';           //backend up and sending fake data, no helios
 
 type Packet = TelemetryEvent | SystemStatusEvent;
 
@@ -22,7 +23,7 @@ export type LatestPackets = { [P in Packet as P['event_name']]?: P };
 export interface Telemetry {
     connection: Connection; //browser -> backend -> helios, in one value
     latestPackets: LatestPackets; //latest telemetry (10Hz) and system_status (1Hz) packet
-    lastPacketAt: number | null; //Date.now() when the last packet arrived, "stale" checks
+    lastPacketAt: number | null; //Date.now() when the last telemetry packet arrived, "stale" checks
 }
 
 //state on start
@@ -54,8 +55,8 @@ export function useTelemetry(): Telemetry {
                 const msg = JSON.parse(event.data) as ServerMessage;
 
                 setState((s) => msg.type === 'status'
-                    ? {...s, connection: msg.helios === 'connected' ? 'connected' : 'no-helios'}
-                    : {...s, latestPackets: {...s.latestPackets, [msg.event_name]: msg}, lastPacketAt: Date.now()});
+                    ? {...s, connection: msg.helios === 'disconnected' ? 'no-helios' : msg.helios}
+                    : {...s, latestPackets: {...s.latestPackets, [msg.event_name]: msg}, lastPacketAt: msg.event_name === 'telemetry' ? Date.now() : s.lastPacketAt});
             };
 
             //if connection dropped (backend or network failed)

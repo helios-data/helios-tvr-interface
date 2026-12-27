@@ -1,6 +1,5 @@
 from helios import HeliosClient
 from helios.errors import HeliosError
-import betterproto2
 from datetime import datetime, timezone
 import asyncio
 
@@ -8,6 +7,8 @@ from helios.generated.helios.tvr import (
     SystemStatus,
     TelemetryState
 )
+
+from app.translate import translate
 
 LABELS = {
     "telemetry": TelemetryState, 
@@ -20,7 +21,7 @@ def decode(event) -> dict | str:
     packet_type = LABELS.get(event.event_name) #get the type
     if packet_type: 
         decoded = packet_type.parse(event.data)
-        return decoded.to_dict(casing=betterproto2.Casing.SNAKE, include_default_values=True)
+        return translate(decoded)
     #if None 
     return event.data.hex()
 

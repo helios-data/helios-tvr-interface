@@ -4,8 +4,6 @@ import asyncio
 import random
 from datetime import datetime, timezone
 
-import betterproto2
-
 from helios.generated.helios.tvr import (
     FlightState,
     ImuSample,
@@ -17,15 +15,17 @@ from helios.generated.helios.tvr import (
     Vec3
 )
 
+from app.translate import translate
+
 SOURCE_ADDRESS = "tvr.fc" #placeholder until have real address
 
-def to_data(message: betterproto2.Message) -> dict: 
+def to_data(message: TelemetryState | SystemStatus) -> dict:
     #message -> bytes -> message -> dict
     decoded = type(message).parse(bytes(message))
-    return decoded.to_dict(casing=betterproto2.Casing.SNAKE, include_default_values=True)
+    return translate(decoded)
 
 #shape: type, source_address, event_name, timestamp, data 
-def make_event(event_id: int, event_name: str, message: betterproto2.Message) -> dict:
+def make_event(event_id: int, event_name: str, message: TelemetryState | SystemStatus) -> dict:
     #wrap one sensor reading in the same shape as helios event 
     return {
         "type": "event",
@@ -46,7 +46,7 @@ def noisy_vec3(x: float, y: float, z: float, sigma: float) -> Vec3:
 
 async def fake_data_stream(delay: float = 0.1): 
     #one telemetry event every 0.1s (10 Hz), plus a system_status event every 10th tick (1 Hz)
-    yield {"type": "status", "helios": "connected"}
+    yield {"type": "status", "helios": "fake"}
     event_id = 0
     seq = 0
     battery_v = 12.6 #full battery, drains a little every loop
