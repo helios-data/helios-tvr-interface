@@ -26,3 +26,13 @@ RUN uv sync --frozen
 
 #copy the built page from first img 
 COPY --from=builder /app/frontend/dist /app/frontend/dist
+
+#settings and cmd 
+ENV TVR_SOURCE=helios
+ENV HELIOS_HOST=Helios
+ENV HELIOS_PORT=5000
+ENV PYTHONUNBUFFERED=1
+
+EXPOSE 8000 
+
+CMD ["uv", "run", "--no-sync", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
