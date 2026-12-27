@@ -5,6 +5,7 @@ import { Readout } from "./components/ui/Readout";
 import { Panel } from "./components/ui/Panel";
 import { VectorPanel } from "./components/sensors/VectorPanel";
 import { MotorPanel } from "./components/sensors/MotorPanel";
+import { AttitudeIndicator } from "./components/visualization/AttitudeIndicator";
 
 //what the badge shows for each connection state
 const connectionBadge: Record<Connection, { status: Status; label: string }> = {
@@ -56,6 +57,7 @@ function App() {
             <Readout label="Current" value={telemetry?.current_a ?? null} unit="A" stale={stale} />
         </Panel>
         <div className="grid gap-x-4 md:grid-cols-2">
+            <AttitudeIndicator tilt={telemetry?.tilt} up={telemetry?.up} stale={stale} />
             <VectorPanel title="Position" value={telemetry?.position} stale={stale} unit="m" />
             <VectorPanel title="Velocity" value={telemetry?.velocity} stale={stale} unit="m/s" />
             <VectorPanel title="Accel" value={telemetry?.accel} stale={stale} unit="m/s²" />

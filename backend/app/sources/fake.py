@@ -3,6 +3,7 @@
 import asyncio
 import random
 from datetime import datetime, timezone
+import math
 
 from helios.generated.helios.tvr import (
     FlightState,
@@ -57,6 +58,7 @@ async def fake_data_stream(delay: float = 0.1):
     while True:
         timestamp_ms = int((loop.time() - start) * 1000)  #since boot
         battery_v -= 0.001
+        sway = 0.3 * math.sin(seq / 10) #rads, about 17 degrees each way
 
         telemetry = TelemetryState(
             timestamp_ms=timestamp_ms,
@@ -65,7 +67,7 @@ async def fake_data_stream(delay: float = 0.1):
             nav=NavState(
                 position=noisy_vec3(0.0, 0.0, 1.5, 0.02), #hovering 1.5 m up
                 velocity=noisy_vec3(0.0, 0.0, 0.0, 0.05),
-                attitude=Quaternion(w=1.0, x=0.0, y=0.0, z=0.0), #level
+                attitude= Quaternion(w=math.cos(sway / 2), x=math.sin(sway / 2), y=0.0, z=0.0), 
                 angular_rate=noisy_vec3(0.0, 0.0, 0.0, 0.01),
             ),
             imu=[

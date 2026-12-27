@@ -28,6 +28,8 @@ export interface TelemetryData {
     accel: Vec3 | null;
     gyro: Vec3 | null;
     motors: MotorData[];
+    tilt: Vec3 | null; //degrees around x, y, z
+    up: Vec3 | null; //which way the top points, (0, 0, 1) = straight up
 }
 
 export interface SystemStatusData {
