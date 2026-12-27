@@ -2,11 +2,11 @@ import type { Vec3 } from "../../types/telemetry";
 import { Readout } from "../ui/Readout";
 import { Panel } from "../ui/Panel";
 
-//define the props interface including ReactNode
+//one panel with x, y, z side by side
 interface VectorPanelProps {
     title: string;
     unit: string;
-    value: Vec3 | null | undefined; //null when theres no packet, undefined when doesnt know packet
+    value: Vec3 | null | undefined; //undefined when theres no packet yet, null when the packet didnt include it
 }
 
 export const VectorPanel = ({ title, unit, value }: VectorPanelProps) => {

@@ -17,6 +17,12 @@ const okStatus = (ok: boolean | undefined): Status => {
     return ok ? 'ok' : 'error'
 }
 
+//flight state badge color: red for e-stop, grey when theres no packet yet
+const flightStatus = (state: string | undefined): Status => {
+    if (state === undefined) return 'nodata'
+    return state === 'ESTOP' ? 'error' : 'ok'
+}
+
 function App() {
     //getting the telemetry data
     const { connection, latestPackets } = useTelemetry()
@@ -31,7 +37,7 @@ function App() {
         <StatusBadge {...connectionBadge[connection]} />
         <Panel title="Status">
             <div className="flex flex-wrap gap-2">
-                <StatusBadge status={telemetry ? 'ok' : 'nodata'} label={telemetry?.flight_state ?? 'No data'} />
+                <StatusBadge status={flightStatus(telemetry?.flight_state)} label={telemetry?.flight_state ?? 'No data'} />
                 <StatusBadge status={okStatus(system_status?.accel_ok)} label="Accel" />
                 <StatusBadge status={okStatus(system_status?.gyro_ok)} label="Gyro" />
             </div>
@@ -46,7 +52,6 @@ function App() {
             <VectorPanel title="Accel" value={telemetry?.accel} unit="m/s²" />
             <VectorPanel title="Gyro" value={telemetry?.gyro} unit="rad/s" />
         </div>
-        {/* temporary fake data dump */}
     </main>
   )
 }
