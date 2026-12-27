@@ -35,7 +35,7 @@ export const AttitudeIndicator = ({ tilt, up, stale }: AttitudeIndicatorProps) =
                     <line x1={origin.x} y1={origin.y} x2={zEnd.x} y2={zEnd.y} stroke="#bbb" strokeDasharray="4 3" />
                     <text x={xEnd.x - 14} y={xEnd.y} fontSize={12} fill="#666">X</text>
                     <text x={yEnd.x + 6} y={yEnd.y} fontSize={12} fill="#666">Y</text>
-                    <text x={zEnd.x + 6} y={zEnd.y} fontSize={12} fill="#666">Z</text>
+                    <text x={zEnd.x + 12} y={zEnd.y} fontSize={12} fill="#666">Z</text>
 
                     {/* grey line on the ground = which way it leans */}
                     {ground && <line x1={origin.x} y1={origin.y} x2={ground.x} y2={ground.y} stroke="#999" strokeWidth={2} />}
