@@ -11,28 +11,42 @@ const connectionBadge: Record<Connection, { status: Status; label: string }> = {
     connected: { status: 'ok', label: 'Connected' },
 }
 
+//returns true false or no packet into badge color -> warning separate
+const okStatus = (ok: boolean | undefined): Status => {
+    if (ok === undefined) return 'nodata'
+    return ok ? 'ok' : 'error'
+}
+
 function App() {
     //getting the telemetry data
     const { connection, latestPackets } = useTelemetry()
 
     const telemetry = latestPackets.telemetry?.data
+    const system_status = latestPackets.system_status?.data //get status data
 
     return (
     <main className="min-h-screen p-4">
         <h1 className="text-2xl font-semibold">TVR Mission Control</h1>
 
         <StatusBadge {...connectionBadge[connection]} />
+        <Panel title="Status">
+            <div className="flex flex-wrap gap-2">
+                <StatusBadge status={telemetry ? 'ok' : 'nodata'} label={telemetry?.flight_state ?? 'No data'} />
+                <StatusBadge status={okStatus(system_status?.accel_ok)} label="Accel" />
+                <StatusBadge status={okStatus(system_status?.gyro_ok)} label="Gyro" />
+            </div>
+        </Panel>
         <Panel title="Power"> 
             <Readout label="Battery" value={telemetry?.battery_v ?? null} unit="V" />
             <Readout label="Current" value={telemetry?.current_a ?? null} unit="A" />
         </Panel>
-        <VectorPanel title="Position" value={telemetry?.position} unit="m" />
-        <VectorPanel title="Velocity" value={telemetry?.velocity} unit="m/s" />
-        <VectorPanel title="Accel" value={telemetry?.accel} unit="m/s²" />
-        <VectorPanel title="Gyro" value={telemetry?.gyro} unit="rad/s" />
+        <div className="grid gap-x-4 md:grid-cols-2">
+            <VectorPanel title="Position" value={telemetry?.position} unit="m" />
+            <VectorPanel title="Velocity" value={telemetry?.velocity} unit="m/s" />
+            <VectorPanel title="Accel" value={telemetry?.accel} unit="m/s²" />
+            <VectorPanel title="Gyro" value={telemetry?.gyro} unit="rad/s" />
+        </div>
         {/* temporary fake data dump */}
-        <pre className="mt-4 text-xs">{JSON.stringify(latestPackets.telemetry?.data, null, 2)}</pre>
-        <pre className="mt-4 text-xs">{JSON.stringify(latestPackets.system_status?.data, null, 2)}</pre>
     </main>
   )
 }
