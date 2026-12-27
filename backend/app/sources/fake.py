@@ -17,12 +17,14 @@ from helios.generated.helios.tvr import (
     Vec3
 )
 
+from app.translate import translate
+
 SOURCE_ADDRESS = "tvr.fc" #placeholder until have real address
 
 def to_data(message: betterproto2.Message) -> dict: 
     #message -> bytes -> message -> dict
     decoded = type(message).parse(bytes(message))
-    return decoded.to_dict(casing=betterproto2.Casing.SNAKE, include_default_values=True)
+    return translate(decoded)
 
 #shape: type, source_address, event_name, timestamp, data 
 def make_event(event_id: int, event_name: str, message: betterproto2.Message) -> dict:
