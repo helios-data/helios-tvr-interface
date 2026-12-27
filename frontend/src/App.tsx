@@ -1,4 +1,5 @@
 import { useTelemetry, type Connection } from "./hooks/useTelemetry"
+import { useNow } from "./hooks/useNow"
 import { StatusBadge, type Status } from "./components/ui/StatusBadge"
 import { Readout } from "./components/ui/Readout";
 import { Panel } from "./components/ui/Panel";
@@ -25,7 +26,11 @@ const flightStatus = (state: string | undefined): Status => {
 
 function App() {
     //getting the telemetry data
-    const { connection, latestPackets } = useTelemetry()
+    const { connection, latestPackets, lastPacketAt } = useTelemetry()
+
+    //seconds since the last packet, keeps counting when packets stop
+    const now = useNow(500)
+    const ageS = lastPacketAt === null ? null : Math.max(0, now - lastPacketAt) / 1000
 
     const telemetry = latestPackets.telemetry?.data
     const system_status = latestPackets.system_status?.data //get status data
@@ -41,6 +46,7 @@ function App() {
                 <StatusBadge status={okStatus(system_status?.accel_ok)} label="Accel" />
                 <StatusBadge status={okStatus(system_status?.gyro_ok)} label="Gyro" />
             </div>
+            <Readout label="Last packet" value={ageS} unit="s ago" decimals={1} />
         </Panel>
         <Panel title="Power"> 
             <Readout label="Battery" value={telemetry?.battery_v ?? null} unit="V" />
