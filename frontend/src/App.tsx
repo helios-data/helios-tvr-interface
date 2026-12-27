@@ -31,6 +31,7 @@ function App() {
     //seconds since the last packet, keeps counting when packets stop
     const now = useNow(500)
     const ageS = lastPacketAt === null ? null : Math.max(0, now - lastPacketAt) / 1000
+    const stale = ageS !== null && ageS > 1
 
     const telemetry = latestPackets.telemetry?.data
     const system_status = latestPackets.system_status?.data //get status data
@@ -49,14 +50,14 @@ function App() {
             <Readout label="Last packet" value={ageS} unit="s ago" decimals={1} />
         </Panel>
         <Panel title="Power"> 
-            <Readout label="Battery" value={telemetry?.battery_v ?? null} unit="V" />
-            <Readout label="Current" value={telemetry?.current_a ?? null} unit="A" />
+            <Readout label="Battery" value={telemetry?.battery_v ?? null} unit="V" stale={stale} />
+            <Readout label="Current" value={telemetry?.current_a ?? null} unit="A" stale={stale} />
         </Panel>
         <div className="grid gap-x-4 md:grid-cols-2">
-            <VectorPanel title="Position" value={telemetry?.position} unit="m" />
-            <VectorPanel title="Velocity" value={telemetry?.velocity} unit="m/s" />
-            <VectorPanel title="Accel" value={telemetry?.accel} unit="m/s²" />
-            <VectorPanel title="Gyro" value={telemetry?.gyro} unit="rad/s" />
+            <VectorPanel title="Position" value={telemetry?.position} stale={stale} unit="m" />
+            <VectorPanel title="Velocity" value={telemetry?.velocity} stale={stale} unit="m/s" />
+            <VectorPanel title="Accel" value={telemetry?.accel} stale={stale} unit="m/s²" />
+            <VectorPanel title="Gyro" value={telemetry?.gyro} stale={stale} unit="rad/s" />
         </div>
     </main>
   )
