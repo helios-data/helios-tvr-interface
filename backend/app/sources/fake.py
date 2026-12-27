@@ -48,7 +48,7 @@ def noisy_vec3(x: float, y: float, z: float, sigma: float) -> Vec3:
 
 async def fake_data_stream(delay: float = 0.1): 
     #one telemetry event every 0.1s (10 Hz), plus a system_status event every 10th tick (1 Hz)
-    yield {"type": "status", "helios": "connected"}
+    yield {"type": "status", "helios": "fake"}
     event_id = 0
     seq = 0
     battery_v = 12.6 #full battery, drains a little every loop

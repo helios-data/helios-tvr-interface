@@ -11,7 +11,8 @@ const RECONNECT_DELAY_MS = 1000; //1s before reconnecting
 export type Connection = 
     'disconnected'    //websocket to backend is closed 
     | 'no-helios'       //backend is up but isnt connected to helios 
-    | 'connected';      //backend up and connected to helios
+    | 'connected'       //backend up and connected to helios
+    | 'fake';           //backend up and sending fake data, no helios
 
 type Packet = TelemetryEvent | SystemStatusEvent;
 
@@ -54,7 +55,7 @@ export function useTelemetry(): Telemetry {
                 const msg = JSON.parse(event.data) as ServerMessage;
 
                 setState((s) => msg.type === 'status'
-                    ? {...s, connection: msg.helios === 'connected' ? 'connected' : 'no-helios'}
+                    ? {...s, connection: msg.helios === 'disconnected' ? 'no-helios' : msg.helios}
                     : {...s, latestPackets: {...s.latestPackets, [msg.event_name]: msg}, lastPacketAt: msg.event_name === 'telemetry' ? Date.now() : s.lastPacketAt});
             };
 

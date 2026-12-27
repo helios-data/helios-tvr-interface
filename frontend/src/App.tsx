@@ -10,6 +10,7 @@ const connectionBadge: Record<Connection, { status: Status; label: string }> = {
     disconnected: { status: 'error', label: 'Disconnected' },
     'no-helios': { status: 'warning', label: 'No Helios' },
     connected: { status: 'ok', label: 'Connected' },
+    fake: { status: 'warning', label: 'Fake data' }
 }
 
 //returns true false or no packet into badge color -> warning separate

@@ -41,7 +41,7 @@ export interface SystemStatusEvent extends EventBase {
 //the backend's own connection status, not the drone's SystemStatus
 export interface ConnectionStatus {
     type: 'status';
-    helios: 'connected' | 'disconnected';
+    helios: 'connected' | 'disconnected' | 'fake';
 }
 
 //everything that can arrive on /ws
