@@ -14,7 +14,10 @@ from helios.generated.helios.tvr import (
     SystemStatus,
     TelemetryState,
     Vec3,
-    Motor
+    Motor,
+    Actuator, 
+    ControlOutput, 
+    Vec2,
 )
 
 from app.translate import translate
@@ -59,6 +62,7 @@ async def fake_data_stream(delay: float = 0.1):
         timestamp_ms = int((loop.time() - start) * 1000)  #since boot
         battery_v -= 0.001
         sway = 0.3 * math.sin(seq / 10) #rads, about 17 degrees each way
+        gimbal = -0.2 * sway #radians, pushes back against the lean
 
         telemetry = TelemetryState(
             timestamp_ms=timestamp_ms,
@@ -82,11 +86,16 @@ async def fake_data_stream(delay: float = 0.1):
                 battery_v=battery_v + random.gauss(0, 0.005),
                 current_a=0.5 + random.gauss(0, 0.02),
             ),
+            control=ControlOutput(thrust_cmd=20 + random.gauss(0, 0.2), gimbal_cmd=Vec2(x=gimbal, y=0.0)),
+            actuators=[
+                Actuator(id=0, commanded=gimbal, measured=gimbal + random.gauss(0, 0.002)),
+                Actuator(id=1, commanded=0.0, measured=random.gauss(0, 0.002)),
+            ],
             motors=[
                 Motor(id=0, rpm=8000 + random.gauss(0, 50), voltage=12.4, current=5.0, temp_c=40.0),
                 Motor(id=1, rpm=8000 + random.gauss(0, 50), voltage=12.4, current=5.0, temp_c=40.0),
             ]
-            #guidance, control, actuators, uwb unset
+            #guidance, uwb unset
         )
         event_id += 1
         yield make_event(event_id, "telemetry", telemetry)

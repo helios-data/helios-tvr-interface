@@ -4,6 +4,8 @@ import { StatusBadge, type Status } from "./components/ui/StatusBadge"
 import { Readout } from "./components/ui/Readout";
 import { VectorPanel } from "./components/sensors/VectorPanel";
 import { MotorPanel } from "./components/sensors/MotorPanel";
+import { ControlPanel } from "./components/sensors/ControlPanel";
+import { ActuatorPanel } from "./components/sensors/ActuatorPanel";
 import { AttitudeIndicator } from "./components/visualization/AttitudeIndicator";
 
 //what the badge shows for each connection state
@@ -69,6 +71,10 @@ function App() {
             {telemetry?.motors.map((motor) => (
                 <MotorPanel key={motor.id} motor={motor} stale={stale} />
             ))}
+
+            {/* is it doing what its told */}
+            <ControlPanel thrust={telemetry?.thrust_cmd} gimbal={telemetry?.gimbal_cmd} stale={stale} />
+            <ActuatorPanel actuators={telemetry?.actuators ?? []} stale={stale} />
 
             {/* raw sensor values */}
             <VectorPanel title="Accel" value={telemetry?.accel} stale={stale} unit="m/s²" />
