@@ -4,8 +4,6 @@ import asyncio
 import random
 from datetime import datetime, timezone
 
-import betterproto2
-
 from helios.generated.helios.tvr import (
     FlightState,
     ImuSample,
@@ -21,13 +19,13 @@ from app.translate import translate
 
 SOURCE_ADDRESS = "tvr.fc" #placeholder until have real address
 
-def to_data(message: betterproto2.Message) -> dict: 
+def to_data(message: TelemetryState | SystemStatus) -> dict:
     #message -> bytes -> message -> dict
     decoded = type(message).parse(bytes(message))
     return translate(decoded)
 
 #shape: type, source_address, event_name, timestamp, data 
-def make_event(event_id: int, event_name: str, message: betterproto2.Message) -> dict:
+def make_event(event_id: int, event_name: str, message: TelemetryState | SystemStatus) -> dict:
     #wrap one sensor reading in the same shape as helios event 
     return {
         "type": "event",
