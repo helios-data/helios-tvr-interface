@@ -22,7 +22,7 @@ export type LatestPackets = { [P in Packet as P['event_name']]?: P };
 export interface Telemetry {
     connection: Connection; //browser -> backend -> helios, in one value
     latestPackets: LatestPackets; //latest telemetry (10Hz) and system_status (1Hz) packet
-    lastPacketAt: number | null; //Date.now() when the last packet arrived, "stale" checks
+    lastPacketAt: number | null; //Date.now() when the last telemetry packet arrived, "stale" checks
 }
 
 //state on start
@@ -55,7 +55,7 @@ export function useTelemetry(): Telemetry {
 
                 setState((s) => msg.type === 'status'
                     ? {...s, connection: msg.helios === 'connected' ? 'connected' : 'no-helios'}
-                    : {...s, latestPackets: {...s.latestPackets, [msg.event_name]: msg}, lastPacketAt: Date.now()});
+                    : {...s, latestPackets: {...s.latestPackets, [msg.event_name]: msg}, lastPacketAt: msg.event_name === 'telemetry' ? Date.now() : s.lastPacketAt});
             };
 
             //if connection dropped (backend or network failed)

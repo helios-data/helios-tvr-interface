@@ -43,9 +43,9 @@ function App() {
         <StatusBadge {...connectionBadge[connection]} />
         <Panel title="Status">
             <div className="flex flex-wrap gap-2">
-                <StatusBadge status={flightStatus(telemetry?.flight_state)} label={telemetry?.flight_state ?? 'No data'} />
-                <StatusBadge status={okStatus(system_status?.accel_ok)} label="Accel" />
-                <StatusBadge status={okStatus(system_status?.gyro_ok)} label="Gyro" />
+                <StatusBadge status={stale ? 'nodata' : flightStatus(telemetry?.flight_state)} label={telemetry?.flight_state ?? 'No data'} />
+                <StatusBadge status={stale ? 'nodata' : okStatus(system_status?.accel_ok)} label="Accel" />
+                <StatusBadge status={stale ? 'nodata' : okStatus(system_status?.gyro_ok)} label="Gyro" />
             </div>
             <Readout label="Last packet" value={ageS} unit="s ago" decimals={1} />
         </Panel>
